@@ -5,6 +5,7 @@ Configured with SQLite for local academic development and PostgreSQL-ready via e
 
 import os
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
 from django.contrib.messages import constants as messages
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -15,7 +16,9 @@ SECRET_KEY = os.environ.get(
     'django-insecure-local-development-only-key'
 )
 
-_default_debug = 'False' if os.environ.get('RENDER_EXTERNAL_HOSTNAME') else 'True'
+IS_VERCEL = bool(os.environ.get('VERCEL'))
+
+_default_debug = 'False' if (os.environ.get('RENDER_EXTERNAL_HOSTNAME') or IS_VERCEL) else 'True'
 DEBUG = os.environ.get('DJANGO_DEBUG', _default_debug).lower() in (
     'true', '1', 'yes'
 )
@@ -27,6 +30,15 @@ RENDER_HOST = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
 
 if RENDER_HOST:
     ALLOWED_HOSTS.append(RENDER_HOST)
+
+# Automatically allow Vercel hostnames
+VERCEL_URL = os.environ.get('VERCEL_URL')
+VERCEL_PROD_URL = os.environ.get('VERCEL_PROJECT_PRODUCTION_URL')
+if IS_VERCEL:
+    ALLOWED_HOSTS.append('.vercel.app')
+for _vercel_host in (VERCEL_URL, VERCEL_PROD_URL):
+    if _vercel_host and _vercel_host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_vercel_host)
 
 # Also allow manually configured hosts
 ALLOWED_HOSTS.extend([
@@ -50,6 +62,14 @@ if RENDER_HOST:
     CSRF_TRUSTED_ORIGINS.append(
         f'https://{RENDER_HOST}'
     )
+
+if IS_VERCEL:
+    CSRF_TRUSTED_ORIGINS.append('https://*.vercel.app')
+for _vercel_host in (VERCEL_URL, VERCEL_PROD_URL):
+    if _vercel_host:
+        _origin = f'https://{_vercel_host}'
+        if _origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(_origin)
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -99,7 +119,8 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-# Database: SQLite by default; easily switchable to PostgreSQL via DB_ENGINE=postgresql
+# Database: PostgreSQL via DB_ENGINE/DATABASE_URL/POSTGRES_URL; SQLite fallback (/tmp on Vercel)
+_database_url = os.environ.get('DATABASE_URL') or os.environ.get('POSTGRES_URL')
 if os.environ.get('DB_ENGINE', '').lower() == 'postgresql':
     DATABASES = {
         'default': {
@@ -111,11 +132,28 @@ if os.environ.get('DB_ENGINE', '').lower() == 'postgresql':
             'PORT': os.environ.get('DB_PORT', '5432'),
         }
     }
+elif _database_url and _database_url.startswith(('postgres://', 'postgresql://')):
+    _parsed_db = urlparse(_database_url)
+    _db_options = {}
+    _query_params = parse_qs(_parsed_db.query)
+    if 'sslmode' in _query_params:
+        _db_options['sslmode'] = _query_params['sslmode'][0]
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': _parsed_db.path.lstrip('/'),
+            'USER': unquote(_parsed_db.username or ''),
+            'PASSWORD': unquote(_parsed_db.password or ''),
+            'HOST': _parsed_db.hostname or 'localhost',
+            'PORT': str(_parsed_db.port or 5432),
+            'OPTIONS': _db_options,
+        }
+    }
 else:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
+            'NAME': Path('/tmp/db.sqlite3') if IS_VERCEL else (BASE_DIR / 'db.sqlite3'),
         }
     }
 

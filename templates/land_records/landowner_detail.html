@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load bhoomi_tags %}
+{% block title %}{{ landowner.full_name }}{% endblock %}
+{% block page_heading %}Landowner Profile: {{ landowner.full_name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    {% if not user.is_landowner %}
+    <a href="{% url 'land_records:landowner_list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Back to Landowners</a>
+    {% else %}
+    <span class="text-muted small">Personal Landowner Record Summary</span>
+    {% endif %}
+    {% if user.can_manage_operations %}
+    <div class="d-flex gap-2">
+        <a href="{% url 'land_records:landowner_edit' landowner.pk %}" class="btn btn-sm btn-navy">Edit Record</a>
+        {% if user.is_super_admin %}
+        <a href="{% url 'land_records:landowner_delete' landowner.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<div class="panel-card p-4 mb-4">
+    <div class="row g-3 small">
+        <div class="col-md-4"><span class="text-muted d-block">Full Name</span><strong>{{ landowner.full_name }}</strong></div>
+        <div class="col-md-4"><span class="text-muted d-block">Email</span><strong>{{ landowner.email }}</strong></div>
+        <div class="col-md-4"><span class="text-muted d-block">Phone</span><strong>{{ landowner.phone_number }}</strong></div>
+        <div class="col-md-4"><span class="text-muted d-block">District / State</span><strong>{{ landowner.district }}, {{ landowner.state }}</strong></div>
+        <div class="col-md-4"><span class="text-muted d-block">Registration Date</span><strong>{{ landowner.registration_date|date:"d M Y" }}</strong></div>
+        <div class="col-md-4"><span class="text-muted d-block">Address</span><strong>{{ landowner.address }}</strong></div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="panel-card h-100">
+            <div class="card-header">Owned Land Parcels ({{ parcels|length }})</div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0 small">
+                    <thead><tr><th>Survey No</th><th>Project</th><th>Area (Ac)</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for p in parcels %}
+                        <tr>
+                            <td><a href="{% url 'land_records:parcel_detail' p.pk %}">{{ p.survey_number }}</a></td>
+                            <td>{{ p.project.project_code }}</td>
+                            <td>{{ p.land_area|area_num }}</td>
+                            <td><span class="badge {{ p.acquisition_status|status_badge_class }}">{{ p.get_acquisition_status_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">No parcels linked.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="panel-card h-100">
+            <div class="card-header">Compensation Records ({{ compensations|length }})</div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0 small">
+                    <thead><tr><th>Comp ID</th><th>Survey No</th><th>Amount</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for c in compensations %}
+                        <tr>
+                            <td><a href="{% url 'compensation:detail' c.pk %}">{{ c.compensation_id }}</a></td>
+                            <td>{{ c.land_parcel.survey_number }}</td>
+                            <td>{{ c.calculated_amount|inr_format }}</td>
+                            <td><span class="badge {{ c.payment_status|status_badge_class }}">{{ c.get_payment_status_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">No compensation records yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

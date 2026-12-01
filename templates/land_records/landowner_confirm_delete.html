@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Delete Landowner{% endblock %}
+{% block page_heading %}Confirm Landowner Deletion{% endblock %}
+{% block content %}
+<div class="panel-card p-4 mx-auto" style="max-width: 520px;">
+    <h5 class="fw-bold text-danger">Delete {{ landowner.full_name }}?</h5>
+    <p class="small text-muted mb-4">This permanently removes the landowner record from BhoomiSetu.</p>
+    <form method="post" class="d-flex gap-2">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        <a href="{% url 'land_records:landowner_detail' landowner.pk %}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}
+

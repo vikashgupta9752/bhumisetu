@@ -1,0 +1,321 @@
+{% extends 'base.html' %}
+{% load static bhoomi_tags %}
+{% block title %}Dashboard{% endblock %}
+{% block page_heading %}
+    {% if user.is_super_admin %}National Control Dashboard
+    {% elif user.is_officer %}Officer Operations Dashboard
+    {% elif user.is_decision_maker %}Decision Support &amp; Monitoring Dashboard
+    {% else %}Landowner Portal Dashboard{% endif %}
+{% endblock %}
+
+{% block content %}
+<!-- Role Quick Actions -->
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <h5 class="fw-bold mb-0 text-dark">Welcome, {{ user.get_full_name|default:user.username }}</h5>
+        <small class="text-muted">Live statistics aggregated from the BhoomiSetu database.</small>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        {% if user.is_super_admin %}
+        <a href="{% url 'projects:create' %}" class="btn btn-sm btn-navy"><i class="bi bi-plus-circle me-1"></i> New Project</a>
+        <a href="{% url 'land_records:parcel_create' %}" class="btn btn-sm btn-gov-green"><i class="bi bi-map me-1"></i> Add Land Parcel</a>
+        <a href="{% url 'compensation:create' %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-calculator me-1"></i> Calculate Compensation</a>
+        {% elif user.is_officer %}
+        <a href="{% url 'land_records:parcel_create' %}" class="btn btn-sm btn-navy"><i class="bi bi-plus-circle me-1"></i> Add Land Parcel</a>
+        <a href="{% url 'compensation:create' %}" class="btn btn-sm btn-gov-green"><i class="bi bi-currency-rupee me-1"></i> Record Compensation</a>
+        {% elif user.is_landowner %}
+        <a href="{% url 'applications:create' %}" class="btn btn-sm btn-navy"><i class="bi bi-file-earmark-plus me-1"></i> Submit Application</a>
+        <a href="{% url 'grievances:create' %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-exclamation-circle me-1"></i> File Grievance</a>
+        <a href="{% url 'applications:document_upload' %}" class="btn btn-sm btn-gov-green"><i class="bi bi-upload me-1"></i> Upload Document</a>
+        {% elif user.is_decision_maker %}
+        <a href="{% url 'dashboard:reports' %}" class="btn btn-sm btn-navy"><i class="bi bi-file-earmark-spreadsheet me-1"></i> Open Analytics &amp; Reports</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Summary KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="stat-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="stat-label">Acquisition Projects</div>
+                <div class="stat-value">{{ stats.total_projects }}</div>
+            </div>
+            <span class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-diagram-3"></i></span>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="stat-label">Land Parcels ({{ stats.total_area_acres|area_num }} Ac)</div>
+                <div class="stat-value">{{ stats.total_parcels }}</div>
+            </div>
+            <span class="stat-icon bg-success-subtle text-success"><i class="bi bi-map"></i></span>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="stat-label">Registered Landowners</div>
+                <div class="stat-value">{{ stats.total_landowners }}</div>
+            </div>
+            <span class="stat-icon bg-info-subtle text-info-emphasis"><i class="bi bi-people"></i></span>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="stat-label">Open Grievances</div>
+                <div class="stat-value">{{ stats.open_grievances }}</div>
+            </div>
+            <span class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-chat-square-dots"></i></span>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card h-100">
+            <div class="stat-label">Applications Overview</div>
+            <div class="d-flex justify-content-between align-items-end mt-2">
+                <div>
+                    <div class="stat-value">{{ stats.applications_received }}</div>
+                    <small class="text-muted">Total Received</small>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-warning-subtle text-warning-emphasis me-1">{{ stats.applications_pending }} Pending</span>
+                    <span class="badge bg-success-subtle text-success">{{ stats.applications_approved }} Approved</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card h-100">
+            <div class="stat-label">Total Compensation Calculated (Demo)</div>
+            <div class="stat-value text-primary mt-2">{{ stats.compensation_total|inr_format }}</div>
+            <small class="text-muted">Academic demonstration valuation</small>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card h-100">
+            <div class="stat-label">Disbursement Status</div>
+            <div class="mt-2 d-flex justify-content-between small">
+                <span class="text-success fw-semibold">Paid: {{ stats.compensation_paid|inr_format }} ({{ stats.paid_percentage }}%)</span>
+                <span class="text-warning-emphasis fw-semibold">Pending: {{ stats.compensation_pending|inr_format }}</span>
+            </div>
+            <div class="progress mt-2" style="height: 8px;">
+                <div class="progress-bar bg-success" style="width: {{ stats.paid_percentage }}%"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Visualizations -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="panel-card h-100">
+            <div class="card-header">Acquisition Projects by Status</div>
+            <div class="p-3 chart-box" style="height: 280px;"><canvas id="projectStatusChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="panel-card h-100">
+            <div class="card-header">Compensation Distribution (INR)</div>
+            <div class="p-3 chart-box" style="height: 280px;"><canvas id="compensationChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="panel-card h-100">
+            <div class="card-header">Monthly Application Trends</div>
+            <div class="p-3 chart-box" style="height: 280px;"><canvas id="monthlyAppsChart"></canvas></div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="panel-card h-100">
+            <div class="card-header">District-wise Land Acquisition</div>
+            <div class="p-3 chart-box" style="height: 290px;"><canvas id="districtChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel-card h-100">
+            <div class="card-header">Project Completion Progress (%)</div>
+            <div class="p-3 chart-box" style="height: 290px;"><canvas id="progressChart"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<!-- District Summary + Recent Tables -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="panel-card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>District-Wise Acquisition Summary</span>
+                <a href="{% url 'land_records:parcel_list' %}" class="btn btn-sm btn-outline-secondary">View Parcels</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead>
+                        <tr>
+                            <th>District</th>
+                            <th>Parcels</th>
+                            <th>Acquired</th>
+                            <th>Area (Ac)</th>
+                            <th>Market Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in district_summary %}
+                        <tr>
+                            <td class="fw-semibold">{{ d.district }}</td>
+                            <td>{{ d.parcel_count }}</td>
+                            <td><span class="badge bg-success-subtle text-success">{{ d.acquired_count }}</span></td>
+                            <td>{{ d.total_area|area_num }}</td>
+                            <td>{{ d.total_market_value|inr_format }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No parcel records found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="panel-card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Pending Applications Queue</span>
+                <a href="{% url 'applications:list' %}" class="btn btn-sm btn-outline-secondary">All Applications</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead>
+                        <tr>
+                            <th>App No.</th>
+                            <th>Subject</th>
+                            <th>Landowner</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in pending_applications %}
+                        <tr>
+                            <td><a href="{% url 'applications:detail' app.pk %}" class="fw-semibold text-decoration-none">{{ app.application_number }}</a></td>
+                            <td>{{ app.subject|truncatechars:35 }}</td>
+                            <td>{{ app.landowner.full_name }}</td>
+                            <td><span class="badge {{ app.status|status_badge_class }}">{{ app.get_status_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-4">No pending applications.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="panel-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Active Acquisition Projects</span>
+                <a href="{% url 'projects:list' %}" class="btn btn-sm btn-outline-secondary">View All Projects</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead>
+                        <tr>
+                            <th>Project ID</th>
+                            <th>Project Name</th>
+                            <th>Department</th>
+                            <th>District</th>
+                            <th>Status</th>
+                            <th style="width: 160px;">Progress</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in recent_projects %}
+                        <tr>
+                            <td><a href="{% url 'projects:detail' p.pk %}" class="fw-semibold text-decoration-none">{{ p.project_code }}</a></td>
+                            <td>{{ p.name }}</td>
+                            <td>{{ p.department.code }}</td>
+                            <td>{{ p.district }}, {{ p.state }}</td>
+                            <td><span class="badge {{ p.status|status_badge_class }}">{{ p.get_status_display }}</span></td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="progress flex-grow-1" style="height: 7px;">
+                                        <div class="progress-bar bg-success" style="width: {{ p.progress_percentage }}%"></div>
+                                    </div>
+                                    <span>{{ p.progress_percentage }}%</span>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="text-center text-muted py-4">No projects available.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="panel-card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Recent Grievances</span>
+                <a href="{% url 'grievances:list' %}" class="btn btn-sm btn-outline-secondary">All Grievances</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead><tr><th>ID</th><th>Subject</th><th>Project</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for g in recent_grievances %}
+                        <tr>
+                            <td><a href="{% url 'grievances:detail' g.pk %}" class="fw-semibold text-decoration-none">{{ g.grievance_id }}</a></td>
+                            <td>{{ g.subject|truncatechars:35 }}</td>
+                            <td>{{ g.project.project_code }}</td>
+                            <td><span class="badge {{ g.status|status_badge_class }}">{{ g.get_status_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-4">No grievances recorded.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="panel-card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Recent Status Updates</span>
+                {% if user.is_super_admin or user.is_officer or user.is_decision_maker %}
+                <a href="{% url 'notifications:audit_history' %}" class="btn btn-sm btn-outline-secondary">Full Audit Log</a>
+                {% endif %}
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead><tr><th>Reference</th><th>Type</th><th>New Status</th><th>Updated</th></tr></thead>
+                    <tbody>
+                        {% for h in recent_history %}
+                        <tr>
+                            <td class="fw-semibold">{{ h.reference_code }}</td>
+                            <td>{{ h.get_entity_type_display }}</td>
+                            <td><span class="badge {{ h.new_status|status_badge_class }}">{{ h.new_status }}</span></td>
+                            <td>{{ h.timestamp|date:"d M Y, H:i" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-4">No status transitions recorded.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ chart_data|json_script:"bhoomi-chart-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/dashboard_charts.js' %}"></script>
+{% endblock %}
+

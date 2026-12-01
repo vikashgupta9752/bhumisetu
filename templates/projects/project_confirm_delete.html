@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Delete Project{% endblock %}
+{% block page_heading %}Confirm Project Deletion{% endblock %}
+{% block content %}
+<div class="panel-card p-4 mx-auto" style="max-width: 560px;">
+    <h5 class="fw-bold text-danger">Delete Project {{ project.project_code }}?</h5>
+    <p class="small text-muted mb-4">You are about to permanently delete <strong>{{ project.name }}</strong>. This action cannot be undone.</p>
+    <form method="post" class="d-flex gap-2">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, Delete Project</button>
+        <a href="{% url 'projects:detail' project.pk %}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}
+

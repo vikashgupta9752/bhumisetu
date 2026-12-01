@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load bhoomi_tags %}
+{% block title %}Acquisition Projects{% endblock %}
+{% block page_heading %}Land Acquisition Projects{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <form method="get" class="d-flex flex-wrap gap-2">
+        <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" style="width: 240px;" placeholder="Search ID, project name, location...">
+        <select name="district" class="form-select form-select-sm" style="width: 170px;">
+            <option value="">All Districts</option>
+            {% for d in districts %}
+            <option value="{{ d }}" {% if selected_district == d %}selected{% endif %}>{{ d }}</option>
+            {% endfor %}
+        </select>
+        <select name="status" class="form-select form-select-sm" style="width: 210px;">
+            <option value="">All Statuses</option>
+            {% for val, label in status_choices %}
+            <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-sm btn-outline-secondary">Filter</button>
+        {% if query or selected_district or selected_status %}
+        <a href="{% url 'projects:list' %}" class="btn btn-sm btn-link text-decoration-none">Clear</a>
+        {% endif %}
+    </form>
+    {% if user.is_super_admin %}
+    <a href="{% url 'projects:create' %}" class="btn btn-sm btn-navy"><i class="bi bi-plus-circle me-1"></i> Create Project</a>
+    {% endif %}
+</div>
+
+<div class="panel-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead>
+                <tr>
+                    <th>Project ID</th>
+                    <th>Project Name</th>
+                    <th>Department</th>
+                    <th>District / State</th>
+                    <th>Assigned Officer</th>
+                    <th>Parcels</th>
+                    <th>Status</th>
+                    <th>Progress</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in projects %}
+                <tr>
+                    <td class="fw-semibold"><a href="{% url 'projects:detail' p.pk %}" class="text-decoration-none">{{ p.project_code }}</a></td>
+                    <td>{{ p.name }}</td>
+                    <td>{{ p.department.code }}</td>
+                    <td>{{ p.district }}, {{ p.state }}</td>
+                    <td>{{ p.assigned_officer.get_full_name|default:p.assigned_officer.username|default:"Unassigned" }}</td>
+                    <td><span class="badge bg-light text-dark border">{{ p.parcel_count }}</span></td>
+                    <td><span class="badge {{ p.status|status_badge_class }}">{{ p.get_status_display }}</span></td>
+                    <td style="width: 130px;">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="progress flex-grow-1" style="height: 6px;"><div class="progress-bar bg-success" style="width: {{ p.progress_percentage }}%"></div></div>
+                            <span>{{ p.progress_percentage }}%</span>
+                        </div>
+                    </td>
+                    <td><a href="{% url 'projects:detail' p.pk %}" class="btn btn-sm btn-outline-primary">View</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="9" class="text-center text-muted py-4">No acquisition projects match your criteria.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

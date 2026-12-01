@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block page_heading %}User Profile &amp; Account Information{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="panel-card p-4">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center" style="width: 56px; height: 56px; font-size: 1.5rem;">
+                    <i class="bi bi-person-badge"></i>
+                </div>
+                <div>
+                    <h5 class="mb-0 fw-bold">{{ user.get_full_name|default:user.username }}</h5>
+                    <span class="badge bg-success-subtle text-success">{{ user.effective_role_display }}</span>
+                </div>
+            </div>
+            <dl class="row small mb-0">
+                <dt class="col-5 text-muted">Username</dt><dd class="col-7">{{ user.username }}</dd>
+                <dt class="col-5 text-muted">Department</dt><dd class="col-7">{{ user.department.name|default:"—" }}</dd>
+                <dt class="col-5 text-muted">District</dt><dd class="col-7">{{ user.district|default:"—" }}</dd>
+                <dt class="col-5 text-muted">Joined</dt><dd class="col-7">{{ user.date_joined|date:"d M Y" }}</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="panel-card">
+            <div class="card-header">Update Contact Information</div>
+            <div class="p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        {% for field in form %}
+                        <div class="col-md-6">
+                            <label class="form-label small fw-medium">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}<div class="text-danger small">{{ field.errors|striptags }}</div>{% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="btn btn-navy mt-3"><i class="bi bi-save me-1"></i> Save Changes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

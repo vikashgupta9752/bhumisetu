@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Users &amp; Roles{% endblock %}
+{% block page_heading %}User &amp; Role Management{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <form method="get" class="d-flex gap-2 flex-wrap">
+        <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search username, name, district...">
+        <select name="role" class="form-select form-select-sm" style="width: 190px;">
+            <option value="">All Roles</option>
+            {% for val, label in role_choices %}
+            <option value="{{ val }}" {% if role_filter == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-sm btn-outline-secondary">Filter</button>
+    </form>
+    <a href="{% url 'accounts:user_create' %}" class="btn btn-sm btn-navy"><i class="bi bi-person-plus me-1"></i> Create User</a>
+</div>
+
+<div class="panel-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Full Name</th>
+                    <th>Role</th>
+                    <th>Department</th>
+                    <th>District</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td class="fw-semibold">{{ u.username }}</td>
+                    <td>{{ u.get_full_name|default:"—" }}</td>
+                    <td><span class="badge bg-primary-subtle text-primary">{{ u.effective_role_display }}</span></td>
+                    <td>{{ u.department.code|default:"—" }}</td>
+                    <td>{{ u.district|default:"—" }}</td>
+                    <td>
+                        {% if u.is_active %}<span class="badge bg-success-subtle text-success">Active</span>
+                        {% else %}<span class="badge bg-danger-subtle text-danger">Inactive</span>{% endif %}
+                    </td>
+                    <td><a href="{% url 'accounts:user_edit' u.pk %}" class="btn btn-sm btn-outline-primary">Edit</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No users found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

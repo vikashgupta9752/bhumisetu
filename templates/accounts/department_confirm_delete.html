@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Delete Department{% endblock %}
+{% block page_heading %}Confirm Department Deletion{% endblock %}
+{% block content %}
+<div class="panel-card p-4 mx-auto" style="max-width: 540px;">
+    <h5 class="fw-bold text-danger mb-2">Delete Department: {{ department.name }} ({{ department.code }})?</h5>
+    <p class="text-muted small mb-4">This action permanently removes the department record from the database.</p>
+    <form method="post" class="d-flex gap-2">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        <a href="{% url 'accounts:department_list' %}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}
+

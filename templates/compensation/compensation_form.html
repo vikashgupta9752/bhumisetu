@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block page_heading %}{{ page_title }}{% endblock %}
+{% block content %}
+<div class="alert alert-info small mx-auto mb-3" style="max-width: 780px;">
+    <strong>Academic Demonstration Formula:</strong>
+    <code>Total = (Market Value × Land Multiplier [1.25 Agricultural / 1.00 Other]) + Solatium % + Rehabilitation Bonus</code>
+</div>
+<div class="panel-card p-4 mx-auto" style="max-width: 780px;">
+    <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="row g-3">
+            {% for field in form %}
+            <div class="{% if field.name == 'remarks' %}col-12{% else %}col-md-6{% endif %}">
+                <label class="form-label small fw-medium">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+                {{ field }}
+                {% if field.errors %}<div class="text-danger small">{{ field.errors|striptags }}</div>{% endif %}
+                {% if field.help_text %}<div class="form-text small">{{ field.help_text }}</div>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-navy"><i class="bi bi-calculator me-1"></i> Save Compensation Record</button>
+            <a href="{% url 'compensation:list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+

@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load bhoomi_tags %}
+{% block title %}Compensation Management{% endblock %}
+{% block page_heading %}Compensation Tracking &amp; Disbursement Summary{% endblock %}
+
+{% block content %}
+<div class="alert alert-warning border small d-flex align-items-center gap-2 mb-3">
+    <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+    <div>
+        <strong>Academic Demonstration Formula:</strong> Compensation values shown here are computed using a simplified academic formula (1.25x agricultural / 1.00x non-agricultural base + demonstration solatium % + rehabilitation bonus). This does <em>not</em> represent full statutory compensation under Indian land acquisition law and performs no real bank transfers.
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-label">Total Calculated Compensation ({{ summary.total_count|default:0 }} records)</div>
+            <div class="stat-value text-primary mt-1">{{ summary.total_amount|inr_format }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-label">Completed Payments ({{ summary.paid_count|default:0 }} records)</div>
+            <div class="stat-value text-success mt-1">{{ summary.paid_amount|inr_format }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-label">Pending Payments ({{ summary.pending_count|default:0 }} records)</div>
+            <div class="stat-value text-warning-emphasis mt-1">{{ summary.pending_amount|inr_format }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div class="btn-group btn-group-sm">
+        <a href="{% url 'compensation:list' %}?tab=all" class="btn {% if view_tab == 'all' %}btn-navy{% else %}btn-outline-secondary{% endif %}">All Records</a>
+        <a href="{% url 'compensation:list' %}?tab=pending" class="btn {% if view_tab == 'pending' %}btn-navy{% else %}btn-outline-secondary{% endif %}">Pending Payments</a>
+        <a href="{% url 'compensation:list' %}?tab=paid" class="btn {% if view_tab == 'paid' %}btn-navy{% else %}btn-outline-secondary{% endif %}">Completed Payments</a>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap">
+        <form method="get" class="d-flex gap-2">
+            <input type="hidden" name="tab" value="{{ view_tab }}">
+            <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="ID, survey, landowner...">
+            <select name="status" class="form-select form-select-sm" style="width: 180px;">
+                <option value="">All Statuses</option>
+                {% for val, label in status_choices %}<option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+            <button type="submit" class="btn btn-sm btn-outline-secondary">Filter</button>
+        </form>
+        {% if user.can_manage_operations %}
+        <a href="{% url 'compensation:create' %}" class="btn btn-sm btn-gov-green"><i class="bi bi-calculator me-1"></i> Calculate Compensation</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="panel-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead>
+                <tr>
+                    <th>Comp ID</th>
+                    <th>Survey No</th>
+                    <th>Landowner</th>
+                    <th>Project</th>
+                    <th>Market Value</th>
+                    <th>Calculated Amount</th>
+                    <th>Payment Status</th>
+                    <th>Payment Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in compensations %}
+                <tr>
+                    <td class="fw-semibold"><a href="{% url 'compensation:detail' c.pk %}" class="text-decoration-none">{{ c.compensation_id }}</a></td>
+                    <td>{{ c.land_parcel.survey_number }}</td>
+                    <td>{{ c.landowner.full_name }}</td>
+                    <td>{{ c.project.project_code }}</td>
+                    <td>{{ c.market_value|inr_format }}</td>
+                    <td class="fw-bold text-dark">{{ c.calculated_amount|inr_format }}</td>
+                    <td><span class="badge {{ c.payment_status|status_badge_class }}">{{ c.get_payment_status_display }}</span></td>
+                    <td>{{ c.payment_date|date:"d M Y"|default:"—" }}</td>
+                    <td>
+                        <a href="{% url 'compensation:detail' c.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                        {% if user.can_manage_operations %}
+                        <a href="{% url 'compensation:update' c.pk %}" class="btn btn-sm btn-outline-secondary">Update</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="9" class="text-center text-muted py-4">No compensation records match your filter.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

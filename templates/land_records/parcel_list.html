@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load bhoomi_tags %}
+{% block title %}Land Parcels{% endblock %}
+{% block page_heading %}Land Parcel Registry{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <form method="get" class="d-flex flex-wrap gap-2">
+        <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" style="width: 220px;" placeholder="Survey No, Khasra, Owner...">
+        <select name="district" class="form-select form-select-sm" style="width: 150px;">
+            <option value="">All Districts</option>
+            {% for d in districts %}<option value="{{ d }}" {% if selected_district == d %}selected{% endif %}>{{ d }}</option>{% endfor %}
+        </select>
+        <select name="village" class="form-select form-select-sm" style="width: 150px;">
+            <option value="">All Villages</option>
+            {% for v in villages %}<option value="{{ v }}" {% if selected_village == v %}selected{% endif %}>{{ v }}</option>{% endfor %}
+        </select>
+        <select name="status" class="form-select form-select-sm" style="width: 185px;">
+            <option value="">All Statuses</option>
+            {% for val, label in status_choices %}<option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="btn btn-sm btn-outline-secondary">Filter</button>
+    </form>
+    {% if user.can_manage_operations %}
+    <a href="{% url 'land_records:parcel_create' %}" class="btn btn-sm btn-navy"><i class="bi bi-plus-circle me-1"></i> Add Land Parcel</a>
+    {% endif %}
+</div>
+
+<div class="panel-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead>
+                <tr>
+                    <th>Survey No</th>
+                    <th>Khasra No</th>
+                    <th>Landowner</th>
+                    <th>Project</th>
+                    <th>District / Village</th>
+                    <th>Area (Ac)</th>
+                    <th>Type</th>
+                    <th>Market Value</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for parcel in parcels %}
+                <tr>
+                    <td class="fw-semibold"><a href="{% url 'land_records:parcel_detail' parcel.pk %}" class="text-decoration-none">{{ parcel.survey_number }}</a></td>
+                    <td>{{ parcel.khasra_number }}</td>
+                    <td>{{ parcel.landowner.full_name }}</td>
+                    <td>{{ parcel.project.project_code }}</td>
+                    <td>{{ parcel.district }} / {{ parcel.village }}</td>
+                    <td>{{ parcel.land_area|area_num }}</td>
+                    <td>{{ parcel.get_land_type_display }}</td>
+                    <td>{{ parcel.estimated_market_value|inr_format }}</td>
+                    <td><span class="badge {{ parcel.acquisition_status|status_badge_class }}">{{ parcel.get_acquisition_status_display }}</span></td>
+                    <td><a href="{% url 'land_records:parcel_detail' parcel.pk %}" class="btn btn-sm btn-outline-primary">View</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="10" class="text-center text-muted py-4">No land parcels found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

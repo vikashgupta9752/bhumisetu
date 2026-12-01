@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load bhoomi_tags %}
+{% block title %}Grievances{% endblock %}
+{% block page_heading %}Grievance Redressal Portal{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <form method="get" class="d-flex gap-2 flex-wrap">
+        <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Grievance ID, subject, landowner...">
+        <select name="status" class="form-select form-select-sm" style="width: 180px;">
+            <option value="">All Statuses</option>
+            {% for val, label in status_choices %}<option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="btn btn-sm btn-outline-secondary">Filter</button>
+    </form>
+    {% if user.is_landowner %}
+    <a href="{% url 'grievances:create' %}" class="btn btn-sm btn-navy"><i class="bi bi-plus-circle me-1"></i> Submit Grievance</a>
+    {% endif %}
+</div>
+
+<div class="panel-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead>
+                <tr>
+                    <th>Grievance ID</th>
+                    <th>Subject</th>
+                    <th>Landowner</th>
+                    <th>Project</th>
+                    <th>Status</th>
+                    <th>Submitted On</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for g in grievances %}
+                <tr>
+                    <td class="fw-semibold"><a href="{% url 'grievances:detail' g.pk %}" class="text-decoration-none">{{ g.grievance_id }}</a></td>
+                    <td>{{ g.subject|truncatechars:45 }}</td>
+                    <td>{{ g.landowner.full_name }}</td>
+                    <td>{{ g.project.project_code }}</td>
+                    <td><span class="badge {{ g.status|status_badge_class }}">{{ g.get_status_display }}</span></td>
+                    <td>{{ g.submission_date|date:"d M Y" }}</td>
+                    <td><a href="{% url 'grievances:detail' g.pk %}" class="btn btn-sm btn-outline-primary">View / Respond</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No grievances recorded.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

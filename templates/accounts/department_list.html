@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Departments{% endblock %}
+{% block page_heading %}Government Departments{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <form method="get" class="d-flex gap-2">
+        <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search code, name, ministry...">
+        <button type="submit" class="btn btn-sm btn-outline-secondary">Search</button>
+    </form>
+    <a href="{% url 'accounts:department_create' %}" class="btn btn-sm btn-navy"><i class="bi bi-building-add me-1"></i> Add Department</a>
+</div>
+
+<div class="panel-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Department Name</th>
+                    <th>Ministry / Sector</th>
+                    <th>Head</th>
+                    <th>Projects</th>
+                    <th>Officers</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in departments %}
+                <tr>
+                    <td class="fw-semibold">{{ d.code }}</td>
+                    <td>{{ d.name }}</td>
+                    <td>{{ d.ministry_or_sector|default:"—" }}</td>
+                    <td>{{ d.head_of_department|default:"—" }}</td>
+                    <td><span class="badge bg-primary-subtle text-primary">{{ d.project_count }}</span></td>
+                    <td><span class="badge bg-secondary-subtle text-secondary">{{ d.officer_count }}</span></td>
+                    <td>
+                        <a href="{% url 'accounts:department_edit' d.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <a href="{% url 'accounts:department_delete' d.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No departments registered.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

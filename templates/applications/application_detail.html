@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% load bhoomi_tags %}
+{% block title %}{{ application.application_number }}{% endblock %}
+{% block page_heading %}Application: {{ application.application_number }}{% endblock %}
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'applications:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Back to Applications</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="panel-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                <div>
+                    <span class="badge bg-light text-dark border mb-1">{{ application.get_application_type_display }}</span>
+                    <h4 class="fw-bold mb-1">{{ application.subject }}</h4>
+                    <div class="small text-muted">Submitted on {{ application.created_at|date:"d M Y, H:i" }} by <strong>{{ application.landowner.full_name }}</strong></div>
+                </div>
+                <span class="badge fs-6 {{ application.status|status_badge_class }}">{{ application.get_status_display }}</span>
+            </div>
+            <p class="small mb-3">{{ application.details }}</p>
+
+            <div class="row g-3 small border-top pt-3">
+                <div class="col-md-4"><span class="text-muted d-block">Land Parcel</span><a href="{% url 'land_records:parcel_detail' application.land_parcel.pk %}">Survey {{ application.land_parcel.survey_number }}</a></div>
+                <div class="col-md-4"><span class="text-muted d-block">Project</span><a href="{% url 'projects:detail' application.project.pk %}">{{ application.project.project_code }}</a></div>
+                <div class="col-md-4"><span class="text-muted d-block">Reviewed By</span><strong>{{ application.reviewed_by.get_full_name|default:application.reviewed_by.username|default:"Pending Review" }}</strong></div>
+            </div>
+
+            {% if application.officer_remarks %}
+            <div class="alert alert-info mt-3 mb-0 small">
+                <strong>Official Remarks:</strong> {{ application.officer_remarks }}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="panel-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Supporting Documents ({{ documents|length }})</span>
+                {% if not user.is_decision_maker %}
+                <a href="{% url 'applications:document_upload' %}" class="btn btn-sm btn-outline-primary">Upload Document</a>
+                {% endif %}
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0 small">
+                    <thead><tr><th>Title</th><th>Type</th><th>Uploaded By</th><th>Date</th><th>Download</th></tr></thead>
+                    <tbody>
+                        {% for doc in documents %}
+                        <tr>
+                            <td class="fw-semibold">{{ doc.title }}</td>
+                            <td>{{ doc.get_document_type_display }}</td>
+                            <td>{{ doc.uploaded_by.username }}</td>
+                            <td>{{ doc.created_at|date:"d M Y" }}</td>
+                            <td><a href="{% url 'applications:document_download' doc.pk %}" class="btn btn-sm btn-outline-success"><i class="bi bi-download"></i></a></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted py-3">No supporting documents attached.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        {% if can_review and review_form %}
+        <div class="panel-card mb-4">
+            <div class="card-header">Officer Review &amp; Decision</div>
+            <div class="p-3">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-medium">Update Status</label>
+                        {{ review_form.status }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-medium">Officer Remarks</label>
+                        {{ review_form.officer_remarks }}
+                    </div>
+                    <button type="submit" class="btn btn-navy w-100"><i class="bi bi-check2-circle me-1"></i> Save Review Decision</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="panel-card">
+            <div class="card-header">Application Status History</div>
+            <div class="p-3">
+                {% for h in history %}
+                <div class="border-start border-2 border-primary ps-3 pb-3 small">
+                    <div class="fw-semibold">{{ h.new_status }}</div>
+                    <div class="text-muted" style="font-size: 0.76rem;">{{ h.timestamp|date:"d M Y, H:i" }} by {{ h.updated_by.username|default:"System" }}</div>
+                    {% if h.remarks %}<div class="mt-1">{{ h.remarks }}</div>{% endif %}
+                </div>
+                {% empty %}
+                <p class="text-muted small mb-0">No history entries.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

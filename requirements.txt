@@ -1,0 +1,7 @@
+Django==6.1
+# Uncomment the driver below when migrating from SQLite to PostgreSQL:
+# psycopg[binary]>=3.2.0
+
+gunicorn
+whitenoise
+psycopg[binary]>=3.2.0

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Delete Parcel{% endblock %}
+{% block page_heading %}Confirm Land Parcel Deletion{% endblock %}
+{% block content %}
+<div class="panel-card p-4 mx-auto" style="max-width: 540px;">
+    <h5 class="fw-bold text-danger">Delete Survey {{ parcel.survey_number }} (Khasra {{ parcel.khasra_number }})?</h5>
+    <p class="small text-muted mb-4">This permanently removes the parcel record from {{ parcel.village }}, {{ parcel.district }}.</p>
+    <form method="post" class="d-flex gap-2">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        <a href="{% url 'land_records:parcel_detail' parcel.pk %}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}
+

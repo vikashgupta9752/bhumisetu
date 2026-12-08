@@ -52,7 +52,7 @@
                     <td>{{ p.name }}</td>
                     <td>{{ p.department.code }}</td>
                     <td>{{ p.district }}, {{ p.state }}</td>
-                    <td>{{ p.assigned_officer.get_full_name|default:p.assigned_officer.username|default:"Unassigned" }}</td>
+                    <td>{{ p.assigned_officer|user_display:"Unassigned" }}</td>
                     <td><span class="badge bg-light text-dark border">{{ p.parcel_count }}</span></td>
                     <td><span class="badge {{ p.status|status_badge_class }}">{{ p.get_status_display }}</span></td>
                     <td style="width: 130px;">

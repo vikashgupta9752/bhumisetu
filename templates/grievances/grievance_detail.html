@@ -21,7 +21,7 @@
             <div class="row g-3 small border-top pt-3">
                 <div class="col-md-4"><span class="text-muted d-block">Related Project</span><a href="{% url 'projects:detail' grievance.project.pk %}">{{ grievance.project.project_code }}</a></div>
                 <div class="col-md-4"><span class="text-muted d-block">Related Parcel</span>{% if grievance.land_parcel %}Survey {{ grievance.land_parcel.survey_number }}{% else %}—{% endif %}</div>
-                <div class="col-md-4"><span class="text-muted d-block">Handled By</span><strong>{{ grievance.handled_by.get_full_name|default:grievance.handled_by.username|default:"Pending" }}</strong></div>
+                <div class="col-md-4"><span class="text-muted d-block">Handled By</span><strong>{{ grievance.handled_by|user_display:"Pending" }}</strong></div>
             </div>
             {% if grievance.officer_remarks %}
             <div class="alert alert-info mt-3 mb-0 small">

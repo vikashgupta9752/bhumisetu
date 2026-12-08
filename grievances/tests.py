@@ -43,8 +43,10 @@ class GrievanceTests(TestCase):
                 'subject': 'Survey boundary mismatch',
                 'description': 'Eastern boundary marker needs verification.',
             },
+            follow=True,
         )
-        self.assertEqual(resp.status_code, 302)
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'Pending')
         grv = Grievance.objects.get()
         self.assertEqual(grv.status, Grievance.Status.SUBMITTED)
 
@@ -52,7 +54,9 @@ class GrievanceTests(TestCase):
         res_resp = self.client.post(
             reverse('grievances:detail', args=[grv.pk]),
             {'status': Grievance.Status.RESOLVED, 'officer_remarks': 'Boundary re-verified.'},
+            follow=True,
         )
-        self.assertEqual(res_resp.status_code, 302)
+        self.assertEqual(res_resp.status_code, 200)
+        self.assertContains(res_resp, 'off_grv')
         grv.refresh_from_db()
         self.assertEqual(grv.status, Grievance.Status.RESOLVED)

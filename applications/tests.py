@@ -75,8 +75,10 @@ class ApplicationAndDocumentTests(TestCase):
                 'supporting_document_type': Document.DocumentType.OWNERSHIP_DOC,
                 'supporting_file': good_file,
             },
+            follow=True,
         )
-        self.assertEqual(good_resp.status_code, 302)
+        self.assertEqual(good_resp.status_code, 200)
+        self.assertContains(good_resp, 'Pending Review')
         app = AcquisitionApplication.objects.get()
         doc = Document.objects.get()
 

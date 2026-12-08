@@ -28,7 +28,7 @@
             <p class="small text-secondary mb-3">{{ project.description }}</p>
             <div class="row g-3 small border-top pt-3">
                 <div class="col-md-4"><span class="text-muted d-block">Purpose</span><strong>{{ project.purpose }}</strong></div>
-                <div class="col-md-4"><span class="text-muted d-block">Assigned Officer</span><strong>{{ project.assigned_officer.get_full_name|default:project.assigned_officer.username|default:"Unassigned" }}</strong></div>
+                <div class="col-md-4"><span class="text-muted d-block">Assigned Officer</span><strong>{{ project.assigned_officer|user_display:"Unassigned" }}</strong></div>
                 <div class="col-md-4"><span class="text-muted d-block">Timeline</span><strong>{{ project.start_date|date:"d M Y" }} – {{ project.expected_completion_date|date:"d M Y" }}</strong></div>
             </div>
             <div class="mt-3">

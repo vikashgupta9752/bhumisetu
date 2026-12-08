@@ -60,3 +60,25 @@ class ProjectWorkflowTests(TestCase):
         self.assertEqual(resp_detail.status_code, 403)
         resp_create = self.client.get(reverse('projects:create'))
         self.assertEqual(resp_create.status_code, 403)
+
+    def test_unassigned_project_renders_detail_and_list(self):
+        unassigned = AcquisitionProject.objects.create(
+            project_code='BS-TST-003',
+            name='Unassigned Corridor',
+            description='No officer yet',
+            department=self.dept,
+            district='Pune',
+            state='Maharashtra',
+            location='Mulshi',
+            purpose='Road',
+            start_date=date.today(),
+            expected_completion_date=date.today() + timedelta(days=45),
+            assigned_officer=None,
+        )
+        self.client.login(username='admin_p', password='Password@123')
+        list_resp = self.client.get(reverse('projects:list'))
+        self.assertEqual(list_resp.status_code, 200)
+        self.assertContains(list_resp, 'Unassigned')
+        detail_resp = self.client.get(reverse('projects:detail', args=[unassigned.pk]))
+        self.assertEqual(detail_resp.status_code, 200)
+        self.assertContains(detail_resp, 'Unassigned')

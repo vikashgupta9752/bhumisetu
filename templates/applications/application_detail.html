@@ -23,7 +23,7 @@
             <div class="row g-3 small border-top pt-3">
                 <div class="col-md-4"><span class="text-muted d-block">Land Parcel</span><a href="{% url 'land_records:parcel_detail' application.land_parcel.pk %}">Survey {{ application.land_parcel.survey_number }}</a></div>
                 <div class="col-md-4"><span class="text-muted d-block">Project</span><a href="{% url 'projects:detail' application.project.pk %}">{{ application.project.project_code }}</a></div>
-                <div class="col-md-4"><span class="text-muted d-block">Reviewed By</span><strong>{{ application.reviewed_by.get_full_name|default:application.reviewed_by.username|default:"Pending Review" }}</strong></div>
+                <div class="col-md-4"><span class="text-muted d-block">Reviewed By</span><strong>{{ application.reviewed_by|user_display:"Pending Review" }}</strong></div>
             </div>
 
             {% if application.officer_remarks %}

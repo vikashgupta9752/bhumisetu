@@ -90,3 +90,11 @@ def area_num(value):
     except (ValueError, TypeError):
         return str(value)
 
+
+@register.filter
+def user_display(user, fallback='—'):
+    """Return user's full name, username, or fallback when user is None."""
+    if not user:
+        return fallback
+    return user.get_full_name() or user.username
+

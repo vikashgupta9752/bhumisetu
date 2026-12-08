@@ -141,8 +141,11 @@ class Document(models.Model):
         ordering = ['-created_at']
 
     def save(self, *args, **kwargs):
-        if self.file and hasattr(self.file, 'size'):
-            self.file_size = self.file.size
+        if self.file:
+            try:
+                self.file_size = self.file.size
+            except (OSError, ValueError):
+                pass
         super().save(*args, **kwargs)
 
     def __str__(self):

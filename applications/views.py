@@ -229,6 +229,9 @@ def document_list(request):
 @role_required(CustomUser.Role.SUPER_ADMIN, CustomUser.Role.OFFICER, CustomUser.Role.LANDOWNER)
 def document_upload(request):
     landowner = get_landowner_profile(request.user) if request.user.is_landowner else None
+    if request.user.is_landowner and not landowner:
+        messages.error(request, 'No landowner profile is linked to your account. Contact an administrator.')
+        return redirect('dashboard:home')
     if request.method == 'POST':
         form = DocumentUploadForm(request.POST, request.FILES, landowner=landowner, user=request.user)
         if form.is_valid():

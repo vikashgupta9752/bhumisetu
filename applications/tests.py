@@ -98,3 +98,25 @@ class ApplicationAndDocumentTests(TestCase):
         self.assertEqual(app.status, AcquisitionApplication.Status.APPROVED)
         self.assertTrue(StatusHistory.objects.filter(entity_id=app.pk, new_status='APPROVED').exists())
         self.assertTrue(Notification.objects.filter(recipient=self.owner_u1).exists())
+
+    def test_landowner_document_upload_and_download(self):
+        self.client.login(username='own_app1', password='Password@123')
+        get_resp = self.client.get(reverse('applications:document_upload'))
+        self.assertEqual(get_resp.status_code, 200)
+
+        pdf = SimpleUploadedFile('id_proof.pdf', b'%PDF-1.4 id', content_type='application/pdf')
+        post_resp = self.client.post(
+            reverse('applications:document_upload'),
+            {
+                'title': 'Identity Proof',
+                'document_type': Document.DocumentType.IDENTITY_PROOF,
+                'land_parcel': self.parcel1.pk,
+                'file': pdf,
+            },
+            follow=True,
+        )
+        self.assertEqual(post_resp.status_code, 200)
+        self.assertContains(post_resp, 'Identity Proof')
+        doc = Document.objects.get(title='Identity Proof')
+        dl_resp = self.client.get(reverse('applications:document_download', args=[doc.pk]))
+        self.assertEqual(dl_resp.status_code, 200)

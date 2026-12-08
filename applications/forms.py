@@ -75,6 +75,9 @@ class DocumentUploadForm(BootstrapFormMixin, forms.ModelForm):
         if landowner is not None:
             self.fields['land_parcel'].queryset = LandParcel.objects.filter(landowner=landowner)
             self.fields['application'].queryset = AcquisitionApplication.objects.filter(landowner=landowner)
+        elif user and user.is_landowner:
+            self.fields['land_parcel'].queryset = LandParcel.objects.none()
+            self.fields['application'].queryset = AcquisitionApplication.objects.none()
         elif user and user.is_officer:
             self.fields['land_parcel'].queryset = LandParcel.objects.filter(project__assigned_officer=user)
             self.fields['application'].queryset = AcquisitionApplication.objects.filter(project__assigned_officer=user)

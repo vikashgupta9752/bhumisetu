@@ -1,6 +1,8 @@
 from datetime import date, timedelta
 from decimal import Decimal
-from django.test import TestCase
+import tempfile
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from accounts.models import CustomUser, Department
 from land_records.models import Landowner, LandParcel
@@ -60,3 +62,21 @@ class GrievanceTests(TestCase):
         self.assertContains(res_resp, 'off_grv')
         grv.refresh_from_db()
         self.assertEqual(grv.status, Grievance.Status.RESOLVED)
+
+    @override_settings(MEDIA_ROOT=tempfile.gettempdir())
+    def test_landowner_submit_grievance_with_supporting_file(self):
+        self.client.login(username='own_grv1', password='Password@123')
+        evidence = SimpleUploadedFile('evidence.pdf', b'%PDF-1.4 evidence', content_type='application/pdf')
+        resp = self.client.post(
+            reverse('grievances:create'),
+            {
+                'project': self.project.pk,
+                'land_parcel': self.parcel.pk,
+                'subject': 'Boundary evidence attached',
+                'description': 'Attaching survey evidence.',
+                'supporting_file': evidence,
+            },
+            follow=True,
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'Attached Evidence')
